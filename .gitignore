@@ -1,5 +1,13 @@
+.env
+.env.*
 venv/
+.venv/
 instance/
+*.db
 __pycache__/
 *.pyc
+*.pyo
 .DS_Store
+Archive.zip
+# User-uploaded profile images
+static/uploads/

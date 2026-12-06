@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, redirect, url_for, request, flash, abort
+from flask import Flask, render_template, redirect, url_for, request, flash, abort, send_from_directory
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
@@ -8,6 +8,7 @@ from forms import RegisterForm, LoginForm
 from models import db, User, Student
 
 import os
+import pandas as pd
 
 # Initialize Flask app
 app = Flask(__name__, instance_relative_config=True)
@@ -30,6 +31,8 @@ login_manager.login_view = 'login'
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+
+
 def admin_required():
     if current_user.role != 'admin':
         abort(403)
@@ -66,8 +69,12 @@ def register():
         if existing_user:
             flash("Email already registered.")
             return redirect(url_for('register'))
-    
-        hashed_pw = generate_password_hash(form.password.data, method='pbkdf2:sha256')
+
+        hashed_pw = generate_password_hash(
+            form.password.data,
+            method='pbkdf2:sha256'
+        )
+
         user = User(email=form.email.data, password=hashed_pw)
 
         db.session.add(user)
@@ -90,7 +97,8 @@ def login():
         if user and check_password_hash(user.password, form.password.data):
             login_user(user)
             flash("Logged in successfully.")
-            return redirect(url_for('students'))
+            return redirect(url_for('research_dashboard'))
+
         else:
             flash("Invalid email or password.")
 
@@ -104,6 +112,7 @@ def logout():
     logout_user()
     flash("You have been logged out.")
     return redirect(url_for('home'))
+
 
 # Profile management
 @app.route('/profile', methods=['GET', 'POST'])
@@ -162,7 +171,6 @@ def add_student():
 
 
 # Delete a student
-# Delete a student
 @app.route('/delete-student/<int:id>')
 @login_required
 def delete_student(id):
@@ -176,10 +184,100 @@ def delete_student(id):
     return redirect(url_for('students'))
 
 
-# Run the application
+# Research dashboard
+@app.route('/research')
+@login_required
+def research_dashboard():
+
+    processed_folder = os.path.join(
+        app.root_path, 'data', 'processed'
+    )
+
+    csv_files = {
+        'statistics': 'statistical_summary.csv',
+        'group_comparison': 'group_comparison.csv',
+        'correlation': 'correlation_results.csv',
+        'outliers': 'outlier_summary.csv'
+    }
+
+    table_titles = {
+        'statistics': 'Descriptive Statistics',
+        'group_comparison': 'Inversion and Non-Inversion Comparison',
+        'correlation': 'Correlation Analysis',
+        'outliers': 'Outlier Assessment'
+    }
+
+    tables = {}
+
+    for key, filename in csv_files.items():
+        file_path = os.path.join(processed_folder, filename)
+
+        if os.path.isfile(file_path):
+            df = pd.read_csv(file_path)
+            df = df.fillna('')
+
+            tables[key] = {
+                'title': table_titles[key],
+                'columns': df.columns.tolist(),
+                'rows': df.to_dict(orient='records')
+            }
+        else:
+            tables[key] = {
+                'title': table_titles[key],
+                'columns': [],
+                'rows': []
+            }
+
+    return render_template(
+        'research/dashboard.html',
+        tables=tables
+    )
+
+
+# Protected graph files
+@app.route('/research/graphs/<filename>')
+@login_required
+def research_graph(filename):
+    allowed = [
+        'graph1_co_comparison.png',
+        'graph2_location_comparison.png',
+        'graph3_temperature_distribution.png'
+    ]
+
+    if filename not in allowed:
+        abort(404)
+
+    return send_from_directory(
+        os.path.join(app.root_path, 'outputs', 'graphs'),
+        filename
+    )
+
+
+# Protected animation files
+@app.route('/research/animations/<filename>')
+@login_required
+def research_animation(filename):
+    allowed = [
+        'animation1_co_over_time.html',
+        'animation2_inversion_distribution.html'
+    ]
+
+    if filename not in allowed:
+        abort(404)
+
+    return send_from_directory(
+        os.path.join(app.root_path, 'outputs', 'animations'),
+        filename
+    )
+
+
+# Error handler
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('404.html'), 404
+
+
+# Run application
 if __name__ == '__main__':
     os.makedirs(app.instance_path, exist_ok=True)
 

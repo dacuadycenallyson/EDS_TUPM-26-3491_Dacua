@@ -1,0 +1,4 @@
+variable,lower_bound,upper_bound,outlier_count,outlier_percentage
+co_near_surface_kg_kg,2.1908506120382754e-08,2.770598195311891e-07,212,5.342741935483871
+temperature_near_surface_k,294.24709701538086,303.3641929626465,124,3.125
+surface_pressure_hpa,970.8020095825195,1023.2145462036133,496,12.5

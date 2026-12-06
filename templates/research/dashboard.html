@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ENV-01 Research Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f6f9;
+            color: #243447;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        img {
+            width: 100%;
+            max-width: 850px;
+            display: block;
+            margin: 15px auto 30px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 550px;
+            border: none;
+            margin: 10px 0 25px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 15px 0 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #dce2e8;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #eaf0f6;
+            color: #243447;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .signout {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #243447;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .signout:hover {
+            background: #3b526b;
+        }
+
+        .empty-message {
+            color: #64748b;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>ENV-01 Research Dashboard</h1>
+
+    <p class="subtitle">
+        Thermal Inversion and CO Trapping
+    </p>
+
+
+    <!-- DESCRIPTIVE STATISTICS -->
+    <div class="section">
+
+        <h2>Statistical Analysis</h2>
+
+        {% for key, table in tables.items() %}
+
+            <h3>{{ table.title }}</h3>
+
+            {% if table.rows %}
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                {% for column in table.columns %}
+                                    <th>{{ column }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in table.rows %}
+                                <tr>
+                                    {% for column in table.columns %}
+                                        <td>{{ row[column] }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p class="empty-message">
+                    No data available for this analysis.
+                </p>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- STATIC GRAPHS -->
+    <div class="section">
+
+        <h2>Static Graphs</h2>
+
+        <h3>Graph 1: CO Comparison</h3>
+
+        <img
+            src="{{ url_for('research_graph', filename='graph1_co_comparison.png') }}"
+            alt="CO Comparison"
+        >
+
+        <h3>Graph 2: Location Comparison</h3>
+
+        <img
+            src="{{ url_for('research_graph', filename='graph2_location_comparison.png') }}"
+            alt="Location Comparison"
+        >
+
+        <h3>Graph 3: Temperature Distribution</h3>
+
+        <img
+            src="{{ url_for('research_graph', filename='graph3_temperature_distribution.png') }}"
+            alt="Temperature Distribution"
+        >
+
+    </div>
+
+
+    <!-- DATA ANIMATIONS -->
+    <div class="section">
+
+        <h2>Data Animations</h2>
+
+        <h3>Animation 1: CO Over Time</h3>
+
+        <iframe
+            src="{{ url_for('research_animation', filename='animation1_co_over_time.html') }}"
+            title="CO Over Time Animation">
+        </iframe>
+
+        <h3>Animation 2: Inversion Distribution</h3>
+
+        <iframe
+            src="{{ url_for('research_animation', filename='animation2_inversion_distribution.html') }}"
+            title="Inversion Distribution Animation">
+        </iframe>
+
+    </div>
+
+
+    <!-- SIGN OUT -->
+    <a class="signout" href="{{ url_for('logout') }}">
+        Sign Out
+    </a>
+
+</body>
+</html>
