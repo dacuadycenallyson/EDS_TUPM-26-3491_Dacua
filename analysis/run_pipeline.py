@@ -3,6 +3,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import sys
+from scipy import stats
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -17,6 +20,8 @@ STATIC = ROOT / "outputs" / "static"
 ANIMATIONS = ROOT / "outputs" / "animations"
 TABLES = ROOT / "outputs" / "tables"
 
+TIMESTAMP_COMPARISON = PROCESSED / "co_comparison_by_timestamp.csv"
+
 
 def load_data():
     if not DATA.exists():
@@ -25,9 +30,7 @@ def load_data():
     df = pd.read_csv(DATA)
 
     required = [
-        "timestamp",
-        "latitude",
-        "longitude",
+        "timestamp", "latitude", "longitude",
         "co_near_surface_kg_kg",
         "temperature_near_surface_k",
         "max_temperature_increase_k",
@@ -50,8 +53,7 @@ def clean_data(df):
     )
 
     numeric_columns = [
-        "latitude",
-        "longitude",
+        "latitude", "longitude",
         "co_near_surface_kg_kg",
         "temperature_near_surface_k",
         "max_temperature_increase_k"
@@ -64,25 +66,18 @@ def clean_data(df):
 
     df["inversion_detected"] = (
         df["inversion_detected"]
-        .astype(str)
-        .str.strip()
-        .str.lower()
+        .astype(str).str.strip().str.lower()
         .map({
-            "true": True,
-            "1": True,
-            "yes": True,
-            "false": False,
-            "0": False,
-            "no": False
+            "true": True, "1": True, "yes": True,
+            "false": False, "0": False, "no": False
         })
     )
 
     df = df.dropna(subset=[
-        "timestamp",
-        "latitude",
-        "longitude",
+        "timestamp", "latitude", "longitude",
         "co_near_surface_kg_kg",
         "temperature_near_surface_k",
+        "max_temperature_increase_k",
         "inversion_detected"
     ])
 
@@ -105,9 +100,6 @@ def descriptive_statistics(df):
 
     for column in variables:
         values = df[column].dropna().to_numpy(dtype=float)
-
-        if len(values) == 0:
-            continue
 
         rows.append({
             "Variable": column,
@@ -135,10 +127,9 @@ def compare_groups(df):
         Variance="var"
     ).reset_index()
 
-    result["inversion_detected"] = (
-        result["inversion_detected"]
-        .map({True: "Inversion", False: "Non-Inversion"})
-    )
+    result["inversion_detected"] = result[
+        "inversion_detected"
+    ].map({True: "Inversion", False: "Non-Inversion"})
 
     return result
 
@@ -185,20 +176,96 @@ def outlier_analysis(df):
     return pd.DataFrame(rows)
 
 
-def create_static_graphs(df):
-    # Graph 1: CO comparison by inversion status
-    plt.figure(figsize=(8, 5))
+def statistical_tests():
+    if not TIMESTAMP_COMPARISON.exists():
+        raise FileNotFoundError(
+            "Timestamp comparison CSV is missing. "
+            "Regenerate it using the timestamp comparison script first."
+        )
 
+    df = pd.read_csv(TIMESTAMP_COMPARISON)
+
+    if "difference_percent" not in df.columns:
+        raise ValueError("Missing difference_percent column.")
+
+    differences = df["difference_percent"].dropna()
+
+    if len(differences) < 2:
+        raise ValueError("Insufficient timestamp comparisons.")
+
+    if not np.isfinite(differences).all():
+        raise ValueError("Non-finite percentage differences detected.")
+
+    t_stat, t_pvalue = stats.ttest_1samp(
+        differences, popmean=0
+    )
+
+    wilcoxon_stat, wilcoxon_pvalue = stats.wilcoxon(
+        differences, alternative="two-sided"
+    )
+
+    count = len(differences)
+    mean_diff = differences.mean()
+    median_diff = differences.median()
+    std_diff = differences.std()
+
+    sem = stats.sem(differences)
+    ci = stats.t.interval(
+        0.95, df=count - 1, loc=mean_diff, scale=sem
+    )
+
+    decision = (
+        "Statistically significant"
+        if wilcoxon_pvalue < 0.05
+        else "Not statistically significant"
+    )
+
+    report = f"""
+STATISTICAL TEST RESULTS
+================================
+Number of timestamps: {count}
+
+Mean percentage difference: {mean_diff:.2f}%
+Median percentage difference: {median_diff:.2f}%
+Standard deviation: {std_diff:.2f}%
+
+95% Confidence Interval for Mean:
+Lower: {ci[0]:.2f}%
+Upper: {ci[1]:.2f}%
+
+ONE-SAMPLE T-TEST
+T-statistic: {t_stat:.4f}
+P-value: {t_pvalue:.6g}
+
+WILCOXON SIGNED-RANK TEST
+Test statistic: {wilcoxon_stat:.4f}
+P-value: {wilcoxon_pvalue:.6g}
+
+DECISION (alpha = 0.05)
+{decision} based on the Wilcoxon signed-rank test.
+
+Note: Consecutive timestamps may not be independent.
+Interpret results with this limitation.
+================================
+"""
+
+    output_file = TABLES / "statistical_test_results.txt"
+    output_file.write_text(report, encoding="utf-8")
+
+    print("Statistical test results exported.")
+
+
+def create_static_graphs(df):
     groups = [
         df.loc[df["inversion_detected"], "co_near_surface_kg_kg"],
         df.loc[~df["inversion_detected"], "co_near_surface_kg_kg"]
     ]
 
+    plt.figure(figsize=(8, 5))
     plt.boxplot(
         groups,
         tick_labels=["Inversion", "Non-Inversion"]
     )
-
     plt.title("CO Concentration Comparison")
     plt.xlabel("Atmospheric Condition")
     plt.ylabel("Near-Surface CO (kg/kg)")
@@ -206,25 +273,18 @@ def create_static_graphs(df):
     plt.savefig(STATIC / "graph1_co_comparison.png", dpi=300)
     plt.close()
 
-    # Graph 2: Average CO by location
     location = df.groupby(
         ["latitude", "longitude"]
     )["co_near_surface_kg_kg"].mean().reset_index()
 
     plt.figure(figsize=(9, 6))
-
     scatter = plt.scatter(
         location["longitude"],
         location["latitude"],
         c=location["co_near_surface_kg_kg"],
         s=100
     )
-
-    plt.colorbar(
-        scatter,
-        label="Mean CO (kg/kg)"
-    )
-
+    plt.colorbar(scatter, label="Mean CO (kg/kg)")
     plt.title("Average CO by Grid Location")
     plt.xlabel("Longitude")
     plt.ylabel("Latitude")
@@ -232,15 +292,12 @@ def create_static_graphs(df):
     plt.savefig(STATIC / "graph2_location_comparison.png", dpi=300)
     plt.close()
 
-    # Graph 3: Temperature distribution
     plt.figure(figsize=(8, 5))
-
     plt.hist(
         df["temperature_near_surface_k"],
         bins=25,
         edgecolor="black"
     )
-
     plt.title("Near-Surface Temperature Distribution")
     plt.xlabel("Temperature (K)")
     plt.ylabel("Frequency")
@@ -259,10 +316,7 @@ def create_animations(df):
 
     daily_co["Condition"] = daily_co[
         "inversion_detected"
-    ].map({
-        True: "Inversion",
-        False: "Non-Inversion"
-    })
+    ].map({True: "Inversion", False: "Non-Inversion"})
 
     fig1 = px.bar(
         daily_co,
@@ -271,8 +325,7 @@ def create_animations(df):
         color="Condition",
         animation_frame="date",
         range_y=[
-            0,
-            daily_co["co_near_surface_kg_kg"].max() * 1.15
+            0, daily_co["co_near_surface_kg_kg"].max() * 1.15
         ],
         title="Daily CO Comparison During December 2024"
     )
@@ -331,66 +384,42 @@ def save_results(df):
     correlation = correlation_analysis(df)
     outliers = outlier_analysis(df)
 
-    statistics.to_csv(
-        PROCESSED / "statistical_summary.csv", index=False
-    )
-
-    comparison.to_csv(
-        PROCESSED / "group_comparison.csv", index=False
-    )
-
-    correlation.to_csv(
-        PROCESSED / "correlation_results.csv"
-    )
-
-    outliers.to_csv(
-        PROCESSED / "outlier_summary.csv", index=False
-    )
-
-    statistics.to_csv(
-        TABLES / "statistical_summary.csv", index=False
-    )
-
-    comparison.to_csv(
-        TABLES / "group_comparison.csv", index=False
-    )
-
-    correlation.to_csv(
-        TABLES / "correlation_results.csv"
-    )
-
-    outliers.to_csv(
-        TABLES / "outlier_summary.csv", index=False
-    )
-
+    for folder in [PROCESSED, TABLES]:
+        statistics.to_csv(folder / "statistical_summary.csv", index=False)
+        comparison.to_csv(folder / "group_comparison.csv", index=False)
+        correlation.to_csv(folder / "correlation_results.csv")
+        outliers.to_csv(folder / "outlier_summary.csv", index=False)
 
 def run_pipeline():
-    for folder in [PROCESSED, STATIC, ANIMATIONS, TABLES]:
-        folder.mkdir(parents=True, exist_ok=True)
-
     print("ENV-01: Starting analysis pipeline...")
 
-    df = load_data()
-    print(f"Loaded {len(df)} records.")
+    try:
+        df = load_data()
+        df = clean_data(df)
 
-    df = clean_data(df)
-    print(f"Cleaned dataset: {len(df)} valid records.")
+        save_results(df)
 
-    save_results(df)
-    print("Statistical tables exported.")
+        # Generate timestamp-level CO comparison first
+        comparison_script = Path(__file__).resolve().parent / "check_co_by_timestamp.py"
 
-    create_static_graphs(df)
-    print("Three static graphs generated.")
+        import subprocess
+        subprocess.run(
+            [sys.executable, str(comparison_script)],
+            check=True
+        )
 
-    create_animations(df)
-    print("Two interactive animations generated.")
+        # Run statistical tests after comparison CSV is generated
+        statistical_tests()
 
-    print("ENV-01 analysis pipeline completed successfully.")
+        create_static_graphs(df)
+        create_animations(df)
+
+        print("ENV-01: Analysis pipeline completed successfully.")
+
+    except Exception as e:
+        print(f"PIPELINE ERROR: {e}")
+        raise
 
 
 if __name__ == "__main__":
-    try:
-        run_pipeline()
-    except Exception as error:
-        print(f"PIPELINE ERROR: {error}", file=__import__("sys").stderr)
-        raise
+    run_pipeline()

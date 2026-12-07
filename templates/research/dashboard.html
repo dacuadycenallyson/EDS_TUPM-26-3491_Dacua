@@ -134,6 +134,19 @@
             border-radius: 6px;
             margin: 15px 0;
         }
+
+        .test-report {
+            background: #f8fafc;
+            border: 1px solid #dce2e8;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
     </style>
 </head>
 
@@ -227,6 +240,28 @@
             {% endif %}
 
         {% endfor %}
+
+    </div>
+
+
+    <!-- STATISTICAL HYPOTHESIS TESTING -->
+
+    <div class="section">
+
+        <h2>Statistical Hypothesis Testing</h2>
+
+        {% if test_results and test_results.report %}
+
+            <pre class="test-report">{{ test_results.report }}</pre>
+
+        {% else %}
+
+            <p class="empty-message">
+                Statistical test results are not available yet.
+                Run the analysis to generate the results.
+            </p>
+
+        {% endif %}
 
     </div>
 

@@ -328,6 +328,7 @@ def delete_student(id):
 # RESEARCH DASHBOARD
 # --------------------------------------------------
 
+
 @app.route('/research')
 @login_required
 def research_dashboard():
@@ -393,11 +394,62 @@ def research_dashboard():
                 'rows': []
             }
 
-    return render_template(
-        'research/dashboard.html',
-        tables=tables
+    # Load statistical hypothesis test results
+    test_results = {}
+
+    test_file = os.path.join(
+        app.root_path,
+        'outputs',
+        'tables',
+        'statistical_test_results.txt'
     )
 
+    if os.path.isfile(test_file):
+
+        try:
+            with open(test_file, 'r', encoding='utf-8') as file:
+                test_results['report'] = file.read()
+
+        except OSError:
+            test_results['report'] = (
+                'Unable to read statistical test results.'
+            )
+
+    else:
+        test_results['report'] = (
+            'Statistical test results are not available yet.'
+        )
+
+    return render_template(
+        'research/dashboard.html',
+        tables=tables,
+        test_results=test_results
+    )
+
+    # Load statistical hypothesis test results
+    test_results = {}
+
+    test_file = os.path.join(
+        app.root_path,
+        'outputs',
+        'tables',
+        'statistical_test_results.txt'
+    )
+
+    if os.path.isfile(test_file):
+        try:
+            with open(test_file, 'r', encoding='utf-8') as file:
+                test_results['report'] = file.read()
+        except OSError:
+            test_results['report'] = 'Unable to read statistical test results.'
+    else:
+        test_results['report'] = 'Statistical test results are not available yet.'
+
+        return render_template(
+        'research/dashboard.html',
+        tables=tables,
+        test_results=test_results
+    )
 
 # --------------------------------------------------
 # RUN ANALYSIS PIPELINE

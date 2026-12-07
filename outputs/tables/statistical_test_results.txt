@@ -1,7 +1,6 @@
 
 STATISTICAL TEST RESULTS
 ================================
-
 Number of timestamps: 119
 
 Mean percentage difference: 56.91%
@@ -14,17 +13,15 @@ Upper: 66.16%
 
 ONE-SAMPLE T-TEST
 T-statistic: 12.1879
-P-value: 1.28737e-22
+P-value: 1.28736e-22
 
 WILCOXON SIGNED-RANK TEST
 Test statistic: 186.0000
 P-value: 2.86644e-19
 
 DECISION (alpha = 0.05)
-Statistically significant difference based on the Wilcoxon signed-rank test.
+Statistically significant based on the Wilcoxon signed-rank test.
 
-================================
-Note: The timestamps may not be
-statistically independent because
-weather conditions can persist over time.
+Note: Consecutive timestamps may not be independent.
 Interpret results with this limitation.
+================================
