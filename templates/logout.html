@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signed Out | ENV-01</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #243447;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .logout-card {
+            background: white;
+            padding: 45px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            animation: appear 0.7s ease;
+            max-width: 400px;
+            margin: 20px;
+        }
+
+        .checkmark {
+            font-size: 55px;
+            color: #2e8b57;
+            animation: pop 0.6s ease;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #243447;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        a:hover {
+            background: #3b526b;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="logout-card">
+        <div class="checkmark">✓</div>
+
+        <h1>Successfully Signed Out!</h1>
+
+        <p>
+            You have safely logged out of the ENV-01
+            Research Dashboard.
+        </p>
+
+        <p>Thank you for using our application.</p>
+
+        <a href="{{ url_for('login') }}">Return to Sign In</a>
+    </div>
+</body>
+</html>

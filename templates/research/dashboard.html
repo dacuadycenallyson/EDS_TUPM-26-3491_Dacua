@@ -74,14 +74,49 @@
             background: #f8fafc;
         }
 
+        .dataset-link,
+        .run-button {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+            margin: 10px 8px 20px 0;
+        }
+
+        .dataset-link {
+            background: #e2e8f0;
+            color: #243447;
+        }
+
+        .dataset-link:hover {
+            background: #cbd5e1;
+        }
+
+        .run-button {
+            background: #243447;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .run-button:hover {
+            background: #3b526b;
+        }
+
         .signout {
             display: inline-block;
             padding: 12px 20px;
             background: #243447;
             color: white;
+            border: none;
             text-decoration: none;
             border-radius: 6px;
             margin-bottom: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
         }
 
         .signout:hover {
@@ -91,6 +126,13 @@
         .empty-message {
             color: #64748b;
             font-style: italic;
+        }
+
+        .flash-message {
+            background: #eaf0f6;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin: 15px 0;
         }
     </style>
 </head>
@@ -103,8 +145,43 @@
         Thermal Inversion and CO Trapping
     </p>
 
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- DASHBOARD ACTIONS -->
+
+    <div>
+        <a href="{{ url_for('dataset_view') }}" class="dataset-link">
+            View Dataset and Analysis
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('run_analysis') }}"
+              style="display: inline;">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="run-button">
+                Run Analysis / Refresh Results
+            </button>
+
+        </form>
+    </div>
+
 
     <!-- DESCRIPTIVE STATISTICS -->
+
     <div class="section">
 
         <h2>Statistical Analysis</h2>
@@ -155,6 +232,7 @@
 
 
     <!-- STATIC GRAPHS -->
+
     <div class="section">
 
         <h2>Static Graphs</h2>
@@ -184,6 +262,7 @@
 
 
     <!-- DATA ANIMATIONS -->
+
     <div class="section">
 
         <h2>Data Animations</h2>
@@ -206,9 +285,20 @@
 
 
     <!-- SIGN OUT -->
-    <a class="signout" href="{{ url_for('logout') }}">
-        Sign Out
-    </a>
+
+    <form method="POST" action="{{ url_for('logout') }}">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <button type="submit" class="signout">
+            Sign Out
+        </button>
+
+    </form>
 
 </body>
 </html>

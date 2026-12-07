@@ -1,16 +1,80 @@
+
 {% extends 'base.html' %}
+
 {% block content %}
-<h2>Login</h2>
 
-<form method="POST">
-    {{ form.hidden_tag() }}
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 50px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        animation: slideIn 0.7s ease;
+    }
 
-    {{ form.email.label }}
-    {{ form.email(placeholder="Enter your email") }}<br>
+    .login-container h2 {
+        text-align: center;
+        color: #243447;
+        margin-bottom: 25px;
+    }
 
-    {{ form.password.label }}
-    {{ form.password(placeholder="Enter your password") }}<br>
+    .login-container label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 6px;
+    }
 
-    {{ form.submit() }}
-</form>
+    .login-container input {
+        width: 100%;
+        padding: 11px;
+        box-sizing: border-box;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+    }
+
+    .login-container input[type="submit"] {
+        margin-top: 22px;
+        background: #243447;
+        color: white;
+        cursor: pointer;
+        border: none;
+        font-size: 16px;
+    }
+
+    .login-container input[type="submit"]:hover {
+        background: #3b526b;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="login-container">
+
+    <h2>Sign In</h2>
+
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        {{ form.email.label }}
+        {{ form.email(placeholder="Enter your email") }}
+
+        {{ form.password.label }}
+        {{ form.password(placeholder="Enter your password") }}
+
+        {{ form.submit(value="Sign In") }}
+    </form>
+
+</div>
+
 {% endblock %}

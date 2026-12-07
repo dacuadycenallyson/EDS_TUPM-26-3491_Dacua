@@ -1,0 +1,270 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dataset and Analysis{% endblock %}
+
+{% block content %}
+<style>
+    .dataset-container {
+        max-width: 1100px;
+        margin: 35px auto;
+        padding: 25px;
+    }
+
+    .dataset-card {
+        background: white;
+        padding: 22px;
+        margin-bottom: 22px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .dataset-card h2,
+    .dataset-card h3 {
+        color: #2457a7;
+    }
+
+    .dataset-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .dataset-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .dataset-table th,
+    .dataset-table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    .dataset-table th {
+        background: #2457a7;
+        color: white;
+    }
+
+    .dataset-table tr:nth-child(even) {
+        background: #f3f6fb;
+    }
+
+    .dataset-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+    }
+
+    .dataset-stat {
+        background: #f3f6fb;
+        padding: 18px;
+        border-radius: 10px;
+    }
+
+    .dataset-stat strong {
+        display: block;
+        color: #2457a7;
+        font-size: 24px;
+        margin-top: 8px;
+    }
+
+    .dataset-note {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    .dataset-back {
+        display: inline-block;
+        padding: 11px 18px;
+        background: #2457a7;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="dataset-container">
+
+    <a class="dataset-back"
+       href="{{ url_for('research_dashboard') }}">
+        Back to Research Dashboard
+    </a>
+
+    <div class="dataset-card">
+        <h2>ENV-01 Dataset and Analysis View</h2>
+
+        <p class="dataset-note">
+            This page presents the cleaned CAMS Global Reanalysis
+            dataset used in the study of thermal inversion indicators
+            and near-surface carbon monoxide concentrations.
+        </p>
+    </div>
+
+    <div class="dataset-card">
+        <h3>Dataset Overview</h3>
+
+        <div class="dataset-grid">
+            <div class="dataset-stat">
+                Total Records
+                <strong>{{ total_records }}</strong>
+            </div>
+
+            <div class="dataset-stat">
+                Total Variables
+                <strong>{{ total_columns }}</strong>
+            </div>
+
+            <div class="dataset-stat">
+                Inversion Indicator
+                <strong>{{ inversion_count }}</strong>
+            </div>
+
+            <div class="dataset-stat">
+                Non-Inversion Indicator
+                <strong>{{ non_inversion_count }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="dataset-card">
+        <h3>Dataset Coverage</h3>
+
+        <p><strong>First Timestamp:</strong> {{ first_timestamp }}</p>
+        <p><strong>Last Timestamp:</strong> {{ last_timestamp }}</p>
+        <p><strong>Geographical Grid:</strong> 4 × 4 selected grid</p>
+        <p><strong>Data Source:</strong> CAMS Global Reanalysis (EAC4)</p>
+    </div>
+
+    <div class="dataset-card">
+        <h3>Dataset Variables</h3>
+
+        <div class="dataset-table-wrapper">
+            <table class="dataset-table">
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Description</th>
+                        <th>Unit</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>timestamp</td>
+                        <td>Date and time of observation</td>
+                        <td>Date/Time</td>
+                    </tr>
+                    <tr>
+                        <td>latitude</td>
+                        <td>Geographical latitude</td>
+                        <td>Degrees North</td>
+                    </tr>
+                    <tr>
+                        <td>longitude</td>
+                        <td>Geographical longitude</td>
+                        <td>Degrees East</td>
+                    </tr>
+                    <tr>
+                        <td>surface_pressure_hpa</td>
+                        <td>Surface atmospheric pressure</td>
+                        <td>hPa</td>
+                    </tr>
+                    <tr>
+                        <td>co_near_surface_kg_kg</td>
+                        <td>Near-surface carbon monoxide mass mixing ratio</td>
+                        <td>kg/kg</td>
+                    </tr>
+                    <tr>
+                        <td>temperature_near_surface_k</td>
+                        <td>Near-surface atmospheric temperature</td>
+                        <td>K</td>
+                    </tr>
+                    <tr>
+                        <td>near_surface_pressure_hpa</td>
+                        <td>Near-surface atmospheric pressure</td>
+                        <td>hPa</td>
+                    </tr>
+                    <tr>
+                        <td>max_temperature_increase_k</td>
+                        <td>Maximum adjacent-level temperature increase</td>
+                        <td>K</td>
+                    </tr>
+                    <tr>
+                        <td>inversion_detected</td>
+                        <td>Preliminary temperature-based inversion indicator</td>
+                        <td>Boolean</td>
+                    </tr>
+                    <tr>
+                        <td>valid_levels</td>
+                        <td>Number of valid atmospheric levels</td>
+                        <td>Count</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dataset-card">
+        <h3>Cleaned Dataset Preview</h3>
+
+        <p class="dataset-note">
+            The following table displays the first 10 records
+            from the cleaned dataset.
+        </p>
+
+        <div class="dataset-table-wrapper">
+            <table class="dataset-table">
+                <thead>
+                    <tr>
+                        {% for column in columns %}
+                            <th>{{ column }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in preview %}
+                        <tr>
+                            {% for column in columns %}
+                                <td>{{ row[column] }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dataset-card">
+        <h3>Data Cleaning Summary</h3>
+
+        <p class="dataset-note">
+            This page uses the existing cleaned dataset generated
+            by the project's data processing workflow. The preview
+            displays the first 10 records without modifying the
+            original CSV file.
+        </p>
+
+        <p><strong>Dataset file:</strong> cams_cleaned_dataset.csv</p>
+        <p><strong>Displayed records:</strong> {{ preview|length }}</p>
+        <p><strong>Available variables:</strong> {{ total_columns }}</p>
+    </div>
+
+    <div class="dataset-card">
+        <h3>Interpretation</h3>
+
+        <p class="dataset-note">
+            The dataset combines atmospheric measurements and
+            derived temperature-based indicators. These variables
+            allow comparisons of carbon monoxide concentrations
+            under profiles classified by the preliminary inversion
+            indicator. The indicator is a proxy and does not by
+            itself establish a definitive meteorological inversion.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

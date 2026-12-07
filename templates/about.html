@@ -1,9 +1,108 @@
 
 {% extends 'base.html' %}
 
-{% block title %}About{% endblock %}
+{% block title %}About and Methodology{% endblock %}
 
 {% block content %}
-<h2>About This App</h2>
-<p>This Flask app demonstrates user login, database integration, and template rendering.</p>
+<style>
+    .about-container {
+        max-width: 950px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+        line-height: 1.7;
+    }
+
+    .about-container h2,
+    .about-container h3 {
+        color: #2457a7;
+    }
+
+    .about-section {
+        margin-top: 25px;
+    }
+</style>
+
+<div class="about-container">
+
+    <h2>About ENV-01</h2>
+
+    <p>
+        ENV-01: Thermal Inversion and CO Trapping is a web-based
+        engineering data analytics application that examines
+        atmospheric temperature conditions and carbon monoxide (CO)
+        concentrations. It uses atmospheric reanalysis data to explore
+        possible relationships between temperature structure and
+        pollutant distribution.
+    </p>
+
+    <div class="about-section">
+        <h3>Dataset Source</h3>
+
+        <p>
+            The study uses data from the Copernicus Atmosphere
+            Monitoring Service (CAMS) Global Reanalysis, also known
+            as EAC4. The selected dataset covers December 1–31, 2024,
+            using three-hourly data from a selected 4 × 4 geographical
+            grid.
+        </p>
+
+        <p>
+            The dataset includes carbon monoxide concentration,
+            atmospheric temperature, pressure, and related
+            atmospheric variables.
+        </p>
+    </div>
+
+    <div class="about-section">
+        <h3>Methodology</h3>
+
+        <p>
+            The application follows a data analytics process involving
+            data loading, standardization, filtering, cleaning,
+            statistical analysis, visualization, presentation, and
+            export.
+        </p>
+
+        <p>
+            Statistical analysis includes descriptive statistics,
+            measures of variability, outlier detection, correlation
+            analysis, and comparisons between atmospheric conditions.
+        </p>
+    </div>
+
+    <div class="about-section">
+        <h3>Application Features</h3>
+
+        <ul>
+            <li>User registration and secure login.</li>
+            <li>Protected research dashboard.</li>
+            <li>Dataset preview and statistical summaries.</li>
+            <li>Data analysis and comparison.</li>
+            <li>Static graphs and interactive data animations.</li>
+            <li>Presentation of processed research results.</li>
+        </ul>
+    </div>
+
+    <div class="about-section">
+        <h3>Limitations</h3>
+
+        <p>
+            The analysis is limited to the selected geographical grid
+            and one-month observation period. CAMS reanalysis data
+            represent modeled atmospheric conditions rather than
+            direct ground-based measurements.
+        </p>
+
+        <p>
+            The temperature-based inversion indicator used in the
+            analysis is a preliminary proxy and should not be treated
+            as a definitive meteorological classification of
+            temperature inversion.
+        </p>
+    </div>
+
+</div>
 {% endblock %}

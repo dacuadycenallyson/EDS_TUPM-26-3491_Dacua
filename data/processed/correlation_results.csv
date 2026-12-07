@@ -1,5 +1,4 @@
-,co_near_surface_kg_kg,temperature_near_surface_k,surface_pressure_hpa,max_temperature_increase_k
-co_near_surface_kg_kg,1.0,-0.22421914510021787,-0.16197049443772132,0.5821704508325851
-temperature_near_surface_k,-0.22421914510021787,1.0,0.6346188507403242,-0.476595533171398
-surface_pressure_hpa,-0.16197049443772132,0.6346188507403242,1.0,-0.29763713842146955
-max_temperature_increase_k,0.5821704508325851,-0.476595533171398,-0.29763713842146955,1.0
+,co_near_surface_kg_kg,temperature_near_surface_k,max_temperature_increase_k
+co_near_surface_kg_kg,1.0,-0.22421914510021787,0.5821704508325851
+temperature_near_surface_k,-0.22421914510021787,1.0,-0.476595533171398
+max_temperature_increase_k,0.5821704508325851,-0.476595533171398,1.0

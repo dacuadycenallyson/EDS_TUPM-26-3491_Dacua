@@ -1,0 +1,30 @@
+
+STATISTICAL TEST RESULTS
+================================
+
+Number of timestamps: 119
+
+Mean percentage difference: 56.91%
+Median percentage difference: 50.16%
+Standard deviation: 50.94%
+
+95% Confidence Interval for Mean:
+Lower: 47.66%
+Upper: 66.16%
+
+ONE-SAMPLE T-TEST
+T-statistic: 12.1879
+P-value: 1.28737e-22
+
+WILCOXON SIGNED-RANK TEST
+Test statistic: 186.0000
+P-value: 2.86644e-19
+
+DECISION (alpha = 0.05)
+Statistically significant difference based on the Wilcoxon signed-rank test.
+
+================================
+Note: The timestamps may not be
+statistically independent because
+weather conditions can persist over time.
+Interpret results with this limitation.

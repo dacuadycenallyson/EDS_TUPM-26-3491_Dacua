@@ -1,0 +1,115 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .home-container {
+        max-width: 950px;
+        margin: 45px auto;
+        padding: 35px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.10);
+        animation: fadeIn 0.8s ease;
+    }
+
+    .home-container h1 {
+        color: #2457a7;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .topic-id {
+        text-align: center;
+        color: #666;
+        font-weight: bold;
+        margin-bottom: 30px;
+    }
+
+    .home-section {
+        margin-top: 25px;
+        line-height: 1.7;
+    }
+
+    .home-section h2 {
+        color: #2457a7;
+        margin-bottom: 10px;
+    }
+
+    .home-actions {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .home-actions a {
+        display: inline-block;
+        margin: 8px;
+        padding: 12px 22px;
+        background: #2457a7;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+    }
+
+    .home-actions a:hover {
+        background: #193f7c;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="home-container">
+    <h1>ENV-01: Thermal Inversion and CO Trapping</h1>
+
+    <div class="topic-id">
+        Topic ID: ENV-01
+    </div>
+
+    <div class="home-section">
+        <h2>About the Project</h2>
+        <p>
+            This application presents an engineering data analytics
+            study of thermal inversion conditions and carbon monoxide
+            (CO) concentration using atmospheric reanalysis data.
+        </p>
+    </div>
+
+    <div class="home-section">
+        <h2>Engineering Problem</h2>
+        <p>
+            Atmospheric thermal inversions can influence vertical air
+            movement and may contribute to the accumulation of air
+            pollutants near the surface. Understanding the relationship
+            between temperature structure and carbon monoxide
+            concentration is important in analyzing atmospheric
+            conditions and potential air quality concerns.
+        </p>
+    </div>
+
+    <div class="home-section">
+        <h2>Purpose of the Application</h2>
+        <p>
+            The application processes and analyzes selected atmospheric
+            data to examine temperature profiles, identify potential
+            thermal inversion conditions, and compare carbon monoxide
+            concentrations. It presents statistical results,
+            visualizations, and data animations through a web-based
+            dashboard.
+        </p>
+    </div>
+
+    <div class="home-actions">
+        <a href="{{ url_for('login') }}">Sign In</a>
+        <a href="{{ url_for('register') }}">Create an Account</a>
+    </div>
+</div>
+{% endblock %}

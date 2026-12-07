@@ -1,97 +1,95 @@
 # ENV-01: Thermal Inversion and CO Trapping
 
+A Flask-based web application for analyzing near-surface carbon monoxide (CO) concentrations and preliminary temperature-based inversion indicators using CAMS Global Reanalysis (EAC4) data.
+
 ## Project Overview
 
-ENV-01 is a Flask-based web application that explores the relationship between atmospheric thermal inversion and carbon monoxide (CO) concentration using data from the Copernicus Atmosphere Monitoring Service (CAMS) Global Reanalysis EAC4.
+ENV-01 examines the relationship between preliminary thermal inversion indicators and near-surface carbon monoxide concentrations across a selected geographical grid in the Philippines.
 
-The project analyzes atmospheric data over the Philippines for December 1–31, 2024, to examine differences in CO concentration under identified thermal inversion and non-inversion conditions.
+The application provides a secure research dashboard where authenticated users can view the dataset, run the analysis pipeline, examine statistical results, and explore static visualizations and interactive animations.
 
-## Objectives
+## Features
 
-- Analyze atmospheric temperature and carbon monoxide data.
-- Identify potential thermal inversion conditions using atmospheric model-level data.
-- Compare CO concentrations between inversion and non-inversion groups.
-- Present research findings through statistical summaries, graphs, and animations.
-- Provide an interactive dashboard for exploring the results.
+- User registration, login, and logout
+- Password hashing and form validation
+- CSRF protection
+- SQLite database for user accounts
+- Login-protected research dashboard
+- Dataset overview and preview
+- Automated analysis pipeline execution
+- Descriptive statistics and group comparisons
+- Correlation and outlier analysis
+- Three static data visualizations
+- Two interactive data animations with Play/Pause controls
+- CSV exports of statistical results
 
-## Technologies Used
+## Dataset Information
 
-- Python
-- Flask
-- HTML, CSS, and JavaScript
-- Pandas and NumPy
-- Matplotlib and Plotly
-- SciPy
-- Xarray and NetCDF4
-- SQLite
+**Data Source:** CAMS Global Reanalysis (EAC4)  
+**Study Period:** December 1–31, 2024  
+**Temporal Coverage:** 3-hourly observations  
+**Geographical Coverage:** Selected 4 × 4 grid  
+**Total Records:** 3,968  
+**Total Variables:** 10  
 
-## Main Features
+### Dataset Variables
 
-- User registration and login
-- Research dashboard
-- Statistical summaries and comparisons
-- CO concentration visualizations
-- Temperature distribution graph
-- Interactive data animations
-- Analysis of atmospheric conditions
+| Variable | Description |
+|---|---|
+| timestamp | Date and time of observation |
+| latitude | Geographical latitude |
+| longitude | Geographical longitude |
+| surface_pressure_hpa | Surface atmospheric pressure |
+| co_near_surface_kg_kg | Near-surface CO mass mixing ratio |
+| temperature_near_surface_k | Near-surface atmospheric temperature |
+| near_surface_pressure_hpa | Near-surface atmospheric pressure |
+| max_temperature_increase_k | Maximum adjacent-level temperature increase |
+| inversion_detected | Preliminary temperature-based inversion indicator |
+| valid_levels | Number of valid atmospheric levels |
 
-## Dataset
+**Important:** The inversion indicator is a preliminary temperature-based proxy. It does not independently confirm a definitive meteorological thermal inversion.
 
-**Source:** Copernicus Atmosphere Monitoring Service (CAMS) Global Reanalysis EAC4
+## Analysis Pipeline
 
-**Coverage:** December 1–31, 2024
+The analysis pipeline performs the following operations:
 
-**Temporal Resolution:** 3-hourly
+1. Load the cleaned CAMS dataset.
+2. Clean and validate the data.
+3. Calculate descriptive statistics.
+4. Compare inversion and non-inversion groups.
+5. Perform correlation analysis.
+6. Identify potential outliers using the IQR method.
+7. Generate three static graphs.
+8. Generate two interactive animations.
+9. Export statistical tables and analysis results.
 
-**Spatial Coverage:** Selected grid points covering parts of the Philippines
+The pipeline uses Python, Pandas, NumPy, Matplotlib, and Plotly.
 
-The dataset contains atmospheric variables used to examine temperature profiles, pressure, and carbon monoxide concentration.
+## Visualizations
+
+### Static Graphs
+
+- CO Concentration Comparison
+- Average CO by Grid Location
+- Near-Surface Temperature Distribution
+
+### Interactive Animations
+
+- Daily CO Comparison During December 2024
+- Daily Inversion Indicator by Grid Location
 
 ## Project Structure
 
 ```text
-Lab10_Flask_Dacua/
+ENV-01/
 │
 ├── analysis/
-│   ├── pipeline.py
-│   ├── create_visualizations.py
-│   ├── create_animations.py
-│   └── other analysis scripts
+│   └── run_pipeline.py
 │
 ├── data/
-│   ├── raw/
 │   └── processed/
+│       └── cams_cleaned_dataset.csv
 │
 ├── outputs/
-│   ├── graphs/
-│   └── animations/
-│
-├── templates/
-│   └── research/
-│       └── dashboard.html
-│
-├── static/
-├── app.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-## Installation and Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/dacuadycenallyson/Lab10_Flask_Dacua.git
-cd Lab10_Flask_Dacua
-```
-
-### 2. Create a virtual environment
-
-```bash
-python3 -m venv venv
-```
-
-### 3. Activate the virtual environment
-
-For macOS and
+│   ├── static/
+│  
